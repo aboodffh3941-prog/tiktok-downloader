@@ -101,6 +101,7 @@
             margin-top: 10px;
             width: 100%;
             box-sizing: border-box;
+            cursor: pointer;
         }
     </style>
 </head>
@@ -117,63 +118,54 @@
 
         <div class="result-box" id="resultBox">
             <p id="statusText" style="color: #25d366;">تم استخراج الفيديو بنجاح! 🎉</p>
-            <a href="#" class="download-btn" id="downloadLink" target="_blank">اضغط هنا للتحميل المباشر</a>
+            <a href="#" class="download-btn" id="downloadBtn" target="_blank">اضغط هنا لتحميل الفيديو واحتفاظه بالجهاز</a>
         </div>
     </div>
 
     <script>
         document.getElementById('getBtn').addEventListener('click', async () => {
-            const videoUrl = document.getElementById('videoUrl').value;
+            let videoUrl = document.getElementById('videoUrl').value.trim();
             const getBtn = document.getElementById('getBtn');
             const resultBox = document.getElementById('resultBox');
-            const downloadLink = document.getElementById('downloadLink');
             const statusText = document.getElementById('statusText');
+            const downloadBtn = document.getElementById('downloadBtn');
 
             if (!videoUrl) {
                 alert('الرجاء إدخال الرابط أولاً!');
                 return;
             }
 
+            // تنظيف الرابط لو فيه سلاش زايد بالخطأ في البداية
+            if (videoUrl.startsWith('/')) {
+                videoUrl = videoUrl.substring(1);
+            }
+
             getBtn.disabled = true;
             getBtn.innerText = 'جاري الاستخراج...';
             resultBox.style.display = 'none';
 
-            // بيانات الـ API الخاصة بك من الشاشة تم وضعها هنا تلقائياً
-            const apiKey = 'fd0585f69cmsh4f36cfb980403f1p1fe620jsn06adfb3d7180'; 
-            const apiHost = 'tiktok-downloader-download-tiktok-videos-without-watermark.p.rapidapi.com';
-
-            // الرابط الصحيح المتوافق مع الـ API اللي اخترته
-            const url = `https://${apiHost}/rich_response/index?url=${encodeURIComponent(videoUrl)}`;
-
-            const options = {
-                method: 'GET',
-                headers: {
-                    'x-rapidapi-key': apiKey,
-                    'x-rapidapi-host': apiHost
-                }
-            };
+            // استخدام سيرفر TikWM المفتوح والمجاني والذكي للروابط المختصرة
+            const apiUrl = `https://www.tikwm.com/api/?url=${encodeURIComponent(videoUrl)}`;
 
             try {
-                const response = await fetch(url, options);
+                const response = await fetch(apiUrl);
                 const result = await response.json();
                 
-                // سحب رابط الفيديو النظيف بناءً على استجابة الـ API
-                const videoWithoutWatermark = result.data.play; 
-
-                if (videoWithoutWatermark) {
+                // سيرفر tikwm يرجع الرابط النظيف في هذا المسار تذكر: result.data.play
+                if (result && result.data && result.data.play) {
+                    const videoWithoutWatermark = 'https://www.tikwm.com' + result.data.play;
                     statusText.innerText = 'تم استخراج الفيديو بنجاح! 🎉';
                     statusText.style.color = '#25d366';
-                    downloadLink.href = videoWithoutWatermark;
+                    downloadBtn.href = videoWithoutWatermark;
                     resultBox.style.display = 'block';
                 } else {
-                    throw new Error('لم يتم العثور على رابط مباشر');
+                    throw new Error('لم يتم العثور على الفيديو، تأكد أن المقطع ليس خاصاً');
                 }
 
             } catch (error) {
                 console.error(error);
                 statusText.innerText = 'عذراً، فشل استخراج الفيديو. تأكد من الرابط أو جرب مقطع آخر.';
                 statusText.style.color = '#fe2c55';
-                downloadLink.href = '#';
                 resultBox.style.display = 'block';
             } finally {
                 getBtn.disabled = false;
