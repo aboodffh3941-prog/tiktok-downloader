@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تحميل مقاطع تيك توك بدون علامة مائية</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #121212 0%, #1e1e24 100%);
+            color: #ffffff;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .container {
+            background-color: #25252b;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+            color: #fe2c55;
+        }
+
+        p {
+            color: #a0a0a5;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        input[type="url"] {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #3e3e46;
+            border-radius: 8px;
+            background-color: #1a1a1f;
+            color: #fff;
+            font-size: 16px;
+            box-sizing: border-box;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        input[type="url"]:focus {
+            border-color: #fe2c55;
+        }
+
+        button {
+            background-color: #fe2c55;
+            color: white;
+            border: none;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.1s;
+        }
+
+        button:hover {
+            background-color: #e11d43;
+        }
+
+        button:disabled {
+            background-color: #555;
+            cursor: not-allowed;
+        }
+
+        .result-box {
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid #3e3e46;
+            display: none;
+        }
+
+        .download-btn {
+            background-color: #25d366;
+            text-decoration: none;
+            color: white;
+            padding: 12px;
+            display: inline-block;
+            border-radius: 8px;
+            font-weight: bold;
+            margin-top: 10px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>تيك توك داونلودر 🎬</h1>
+        <p>ضع رابط مقطع التيك توك بالأسفل لتحميله مباشرة بدون علامة مائية</p>
+        
+        <div class="input-group">
+            <input type="url" id="videoUrl" placeholder="أدخل رابط الفيديو هنا (https://...)" required>
+            <button id="getBtn">استخراج الفيديو</button>
+        </div>
+
+        <div class="result-box" id="resultBox">
+            <p id="statusText" style="color: #25d366;">تم استخراج الفيديو بنجاح! 🎉</p>
+            <a href="#" class="download-btn" id="downloadLink" target="_blank">اضغط هنا للتحميل المباشر</a>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('getBtn').addEventListener('click', async () => {
+            const videoUrl = document.getElementById('videoUrl').value;
+            const getBtn = document.getElementById('getBtn');
+            const resultBox = document.getElementById('resultBox');
+            const downloadLink = document.getElementById('downloadLink');
+            const statusText = document.getElementById('statusText');
+
+            if (!videoUrl) {
+                alert('الرجاء إدخال الرابط أولاً!');
+                return;
+            }
+
+            getBtn.disabled = true;
+            getBtn.innerText = 'جاري الاستخراج...';
+            resultBox.style.display = 'none';
+
+            // بيانات الـ API الخاصة بك من الشاشة تم وضعها هنا تلقائياً
+            const apiKey = 'fd0585f69cmsh4f36cfb980403f1p1fe620jsn06adfb3d7180'; 
+            const apiHost = 'tiktok-downloader-download-tiktok-videos-without-watermark.p.rapidapi.com';
+
+            // الرابط الصحيح المتوافق مع الـ API اللي اخترته
+            const url = `https://${apiHost}/rich_response/index?url=${encodeURIComponent(videoUrl)}`;
+
+            const options = {
+                method: 'GET',
+                headers: {
+                    'x-rapidapi-key': apiKey,
+                    'x-rapidapi-host': apiHost
+                }
+            };
+
+            try {
+                const response = await fetch(url, options);
+                const result = await response.json();
+                
+                // سحب رابط الفيديو النظيف بناءً على استجابة الـ API
+                const videoWithoutWatermark = result.data.play; 
+
+                if (videoWithoutWatermark) {
+                    statusText.innerText = 'تم استخراج الفيديو بنجاح! 🎉';
+                    statusText.style.color = '#25d366';
+                    downloadLink.href = videoWithoutWatermark;
+                    resultBox.style.display = 'block';
+                } else {
+                    throw new Error('لم يتم العثور على رابط مباشر');
+                }
+
+            } catch (error) {
+                console.error(error);
+                statusText.innerText = 'عذراً، فشل استخراج الفيديو. تأكد من الرابط أو جرب مقطع آخر.';
+                statusText.style.color = '#fe2c55';
+                downloadLink.href = '#';
+                resultBox.style.display = 'block';
+            } finally {
+                getBtn.disabled = false;
+                getBtn.innerText = 'استخراج الفيديو';
+            }
+        });
+    </script>
+</body>
+</html>
