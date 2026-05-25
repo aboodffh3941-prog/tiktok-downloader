@@ -144,22 +144,23 @@
             getBtn.innerText = 'جاري الاستخراج...';
             resultBox.style.display = 'none';
 
-            // استخدام سيرفر TikWM المفتوح والمجاني والذكي للروابط المختصرة
             const apiUrl = `https://www.tikwm.com/api/?url=${encodeURIComponent(videoUrl)}`;
 
             try {
                 const response = await fetch(apiUrl);
                 const result = await response.json();
                 
-                // سيرفر tikwm يرجع الرابط النظيف في هذا المسار تذكر: result.data.play
+                // هنا التعديل الصح والمضمون لرابط التحميل المباشر بدون دمج خرابيط
                 if (result && result.data && result.data.play) {
-                    const videoWithoutWatermark = 'https://www.tikwm.com' + result.data.play;
+                    const videoWithoutWatermark = result.data.play; 
                     statusText.innerText = 'تم استخراج الفيديو بنجاح! 🎉';
                     statusText.style.color = '#25d366';
+                    
+                    // الرابط الحين صار يجي كامل وجاهز من السيرفر بدون إضافات
                     downloadBtn.href = videoWithoutWatermark;
                     resultBox.style.display = 'block';
                 } else {
-                    throw new Error('لم يتم العثور على الفيديو، تأكد أن المقطع ليس خاصاً');
+                    throw new Error('لم يتم العثور على الفيديو');
                 }
 
             } catch (error) {
